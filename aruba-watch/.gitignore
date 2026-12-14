@@ -1,0 +1,17 @@
+# Secrets and local state - never commit
+config.yaml
+config.yaml.bak
+config.yaml.tmp
+token.json
+*.db
+*.db-shm
+*.db-wal
+outputs/
+data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store

@@ -1,0 +1,24 @@
+# systemd unit for running without Docker.
+#   sudo useradd -r -s /usr/sbin/nologin arubawatch
+#   sudo mkdir -p /opt/aruba-watch && sudo cp -r . /opt/aruba-watch && sudo chown -R arubawatch /opt/aruba-watch
+#   cd /opt/aruba-watch && sudo -u arubawatch python3 -m venv venv && sudo -u arubawatch venv/bin/pip install -r requirements.txt
+#   sudo cp aruba-watch.service /etc/systemd/system/ && sudo systemctl daemon-reload
+#   sudo systemctl enable --now aruba-watch      # starts now and at every boot
+#   journalctl -u aruba-watch -f                 # logs
+[Unit]
+Description=Aruba AP rxf0ovfl watcher
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=arubawatch
+WorkingDirectory=/opt/aruba-watch
+ExecStart=/opt/aruba-watch/venv/bin/python app.py -c config.yaml
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

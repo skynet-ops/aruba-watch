@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AP rxf0ovfl watch</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#26303b;--text:#e6edf3;--mute:#8b98a5;
+ --ok:#2ea043;--watch:#d29922;--trig:#e5534b;--reboot:#4c8ef7;--off:#5c6670;--err:#a371f7;--unk:#3a444e}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+h1{font-size:16px;margin:0 12px 0 0}
+.pill{padding:2px 8px;border-radius:999px;background:var(--line);color:var(--mute);font-size:12px}
+.pill.warn{background:#3b2e0f;color:#e3b341}
+nav{display:flex;gap:4px;margin-left:auto}
+nav button,.btn{background:var(--line);color:var(--text);border:0;border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit}
+nav button.on{background:var(--reboot)}
+.btn.primary{background:var(--reboot)} .btn.danger{background:#8e2b26}
+.btn:disabled{opacity:.4;cursor:default}
+main{padding:16px 18px}
+.summary{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;min-width:110px}
+.stat b{display:block;font-size:22px}
+.stat i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.stat.sel{outline:2px solid var(--text)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+input,select,textarea{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--unk);border-radius:8px;padding:10px 12px;cursor:pointer;position:relative;transition:transform .1s}
+.tile:hover{transform:translateY(-1px)}
+.tile.sel{outline:2px solid var(--reboot)}
+.tile .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:60px}
+.tile .st{position:absolute;top:9px;right:10px;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;color:#0f1419}
+.tile .m{color:var(--mute);font-size:12px}
+.tile .v{font-size:20px;font-weight:700;margin-top:4px}
+.tile .d{font-size:12px}
+.tile svg{width:100%;height:34px;margin-top:4px}
+.OK{--c:var(--ok)}.WATCH{--c:var(--watch)}.TRIGGERED{--c:var(--trig)}.REBOOTED{--c:var(--reboot)}.OFFLINE{--c:var(--off)}.ERROR{--c:var(--err)}.UNKNOWN{--c:var(--unk)}
+.tile{border-left-color:var(--c)} .tile .st{background:var(--c)}
+.tile.TRIGGERED{background:linear-gradient(90deg,#3a1715,var(--panel) 70%);animation:pulse 1.6s infinite}
+.tile.WATCH{background:linear-gradient(90deg,#33280f,var(--panel) 70%)}
+@keyframes pulse{50%{box-shadow:0 0 0 3px #e5534b55}}
+.legend{display:flex;flex-wrap:wrap;gap:14px;color:var(--mute);font-size:12px;margin:12px 0}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:12px}
+tr.click{cursor:pointer} tr.click:hover{background:#1d2630}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--line)}
+.tag.COMPLETED{background:#163a20;color:#56d364}.tag.FAILED{background:#3a1715;color:#ff7b72}.tag.RUNNING{background:#0f2a4d;color:#79b8ff}
+.tag.INCREASE,.tag.ERROR{background:#3a1715;color:#ff7b72}.tag.WATCH,.tag.DRY_RUN,.tag.SKIPPED{background:#3b2e0f;color:#e3b341}
+.tag.REBOOT,.tag.CAPTURE,.tag.POST_CHECK,.tag.EMAIL{background:#0f2a4d;color:#79b8ff}
+pre{background:#0a0e12;border:1px solid var(--line);border-radius:6px;padding:12px;overflow:auto;max-height:60vh;white-space:pre-wrap;font-size:12px}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.open{display:flex}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;width:min(900px,100%);max-height:92vh;overflow:auto}
+.card h2{margin:0 0 4px;font-size:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.set{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.set ul{margin:6px 0 10px;padding-left:18px;color:var(--mute);font-family:ui-monospace,monospace;font-size:12px}
+.hidden{display:none}
+.fs{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.fs h3{margin:0 0 2px;font-size:14px}.fs .sub{color:var(--mute);font-size:12px;margin-bottom:10px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px 16px}
+.f label{display:block;font-size:12px;color:var(--mute);margin-bottom:3px}
+.f input,.f select{width:100%}
+.f .help{font-size:11px;color:var(--mute);margin-top:3px}
+.f.chk{display:flex;align-items:center;gap:8px}.f.chk input{width:auto}.f.chk label{margin:0;color:var(--text);font-size:13px}
+.f.wide{grid-column:1/-1}
+.savebar{position:sticky;bottom:0;background:var(--bg);padding:10px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line)}
+.setup{background:#0f2a4d;border:1px solid #1f4f8f;border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.chk-row{display:flex;gap:10px;padding:8px 12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-top:6px}
+.chk-row b{min-width:150px}
+.tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 12px;max-height:320px;overflow:auto;margin-top:6px}
+.titem{display:flex;gap:8px;align-items:center;padding:4px 6px;border-radius:6px;cursor:pointer}.titem:hover{background:var(--line)}
+.muted{color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Aruba AP <span id="attr">rxf0ovfl</span> watch</h1>
+  <span class="pill" id="band"></span>
+  <span class="pill" id="cyc"></span>
+  <span class="pill warn hidden" id="dry">DRY RUN – no reboots</span>
+  <nav>
+    <button data-tab="aps" class="on">APs</button>
+    <button data-tab="repo">Command repository</button>
+    <button data-tab="runs">Outputs</button>
+    <button data-tab="events">Events</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+</header>
+<main>
+<!-- ============ APs ============ -->
+<section id="tab-aps">
+  <div class="summary" id="summary"></div>
+  <div class="toolbar">
+    <input id="q" placeholder="Filter name / serial / site" style="min-width:220px">
+    <select id="site"><option value="">All sites</option></select>
+    <button class="btn" id="pollNow">Poll now</button>
+    <span class="muted" id="selInfo">0 selected</span>
+    <select id="runSet"></select>
+    <button class="btn primary" id="runSel" disabled>Run set on selected</button>
+    <button class="btn" id="clearSel">Clear selection</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="legend">
+    <span class="OK">OK – not rising</span><span class="WATCH">WATCH – rising, below threshold</span>
+    <span class="TRIGGERED">TRIGGERED – rising every sample</span><span class="REBOOTED">REBOOTED (cooldown)</span>
+    <span class="OFFLINE">Offline</span><span class="ERROR">Collection error</span>
+  </div>
+</section>
+<!-- ============ Repository ============ -->
+<section id="tab-repo" class="hidden">
+  <div class="toolbar"><button class="btn primary" id="newSet">New command set</button>
+    <button class="btn" id="showCat">Browse Central command catalog</button></div>
+  <div class="sets" id="sets"></div>
+</section>
+<!-- ============ Runs ============ -->
+<section id="tab-runs" class="hidden">
+  <div class="toolbar muted" id="folderInfo"></div>
+  <table><thead><tr><th>#</th><th>When</th><th>AP</th><th>Command set</th><th>Trigger</th><th>Status</th><th>Size</th></tr></thead>
+  <tbody id="runs"></tbody></table>
+</section>
+<!-- ============ Events ============ -->
+<section id="tab-events" class="hidden">
+  <div class="toolbar"><button class="btn" id="testMail">Send test e-mail</button><span class="muted" id="mailInfo"></span></div>
+  <table><thead><tr><th>When</th><th>Type</th><th>Message</th></tr></thead><tbody id="events"></tbody></table>
+</section>
+<!-- ============ Settings ============ -->
+<section id="tab-settings" class="hidden">
+  <div class="setup hidden" id="setupBanner">Running on <b>test data</b>. Enter your Central API details below, set Mode to <b>central</b>, then Save &amp; test.</div>
+  <form id="sform" autocomplete="off"></form>
+  <div class="savebar">
+    <button class="btn primary" id="saveTest">Save &amp; test connection</button>
+    <button class="btn" id="saveOnly">Save</button>
+    <span id="saveMsg" class="muted"></span>
+  </div>
+  <div id="checks"></div>
+</section>
+</main>
+
+<div class="modal" id="modal"><div class="card" id="mcard"></div></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtT = t => t ? new Date(t*1000).toLocaleString([], {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}) : "–";
+const num = v => v == null ? "–" : Number(v).toLocaleString();
+const api = (u, o={}) => fetch(u, {headers:{"Content-Type":"application/json"}, ...o}).then(r => r.json());
+const STATES = ["TRIGGERED","WATCH","REBOOTED","OK","ERROR","OFFLINE","UNKNOWN"];
+let APS = [], SETS = [], sel = new Set(), stateFilter = "", STATUS = {};
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("main > section").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + b.dataset.tab));
+  ({runs: loadRuns, events: loadEvents, repo: loadSets, settings: loadSettings})[b.dataset.tab]?.();
+});
+
+function spark(hist) {
+  const pts = Object.values(hist || {})[0] || [];
+  if (pts.length < 2) return "";
+  const vs = pts.map(p => p.value), lo = Math.min(...vs), hi = Math.max(...vs), W = 180, H = 30;
+  const xy = vs.map((v, i) => [i * W / (vs.length - 1), H - 2 - (hi === lo ? (H - 4) / 2 : (v - lo) / (hi - lo) * (H - 4))]);
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline fill="none" stroke="var(--c)" stroke-width="2"
+    points="${xy.map(p => p.join(",")).join(" ")}"/></svg>`;
+}
+
+function render() {
+  const q = $("#q").value.toLowerCase(), site = $("#site").value;
+  const counts = Object.fromEntries(STATES.map(s => [s, 0]));
+  APS.forEach(a => counts[a.state || "UNKNOWN"]++);
+  $("#summary").innerHTML = STATES.filter(s => counts[s] || ["OK","WATCH","TRIGGERED"].includes(s)).map(s =>
+    `<div class="stat ${s} ${stateFilter === s ? "sel" : ""}" data-s="${s}"><i style="background:var(--c)"></i>${s}<b>${counts[s]}</b></div>`).join("");
+  document.querySelectorAll(".stat").forEach(e => e.onclick = () => { stateFilter = stateFilter === e.dataset.s ? "" : e.dataset.s; render(); });
+
+  const rank = s => STATES.indexOf(s || "UNKNOWN");
+  const list = APS.filter(a => (!site || a.site === site) && (!stateFilter || a.state === stateFilter) &&
+      (!q || [a.name, a.serial, a.site, a.model].join(" ").toLowerCase().includes(q)))
+    .sort((a, b) => rank(a.state) - rank(b.state) || (b.streak || 0) - (a.streak || 0) || a.name.localeCompare(b.name));
+  const need = STATUS.consecutive_increases || 3;
+  $("#grid").innerHTML = list.map(a => {
+    const st = a.state || "UNKNOWN";
+    const r = (a.radios || [])[0];
+    const d = a.delta == null ? "" : (a.delta > 0 ? `<span style="color:var(--c)">▲ +${num(a.delta)}</span>` : "<span class='muted'>no change</span>");
+    return `<div class="tile ${st} ${sel.has(a.serial) ? "sel" : ""}" data-s="${a.serial}">
+      <span class="st">${st}</span>
+      <div class="n" title="${esc(a.name)}">${esc(a.name)}</div>
+      <div class="m">${esc(a.site)} · ${esc(a.model)} · 5 GHz radio ${r ? esc(r.radio) : "?"}</div>
+      <div class="v">${num(a.last_value)}</div>
+      <div class="d">${d} ${a.streak ? `· rising ${a.streak}× in a row${a.streak < need ? ` (alert at ${need})` : ""}` : ""}</div>
+      ${spark(a.history)}
+      ${a.note ? `<div class="m">${esc(a.note)}</div>` : ""}
+    </div>`;
+  }).join("") || "<p class='muted'>No APs yet – waiting for the first poll.</p>";
+  document.querySelectorAll(".tile").forEach(t => {
+    t.onclick = e => {
+      if (e.shiftKey || e.metaKey || e.ctrlKey) { toggleSel(t.dataset.s); } else { openAp(t.dataset.s); }
+    };
+    t.oncontextmenu = e => { e.preventDefault(); toggleSel(t.dataset.s); };
+  });
+  $("#selInfo").textContent = `${sel.size} selected (shift-click or long-press a tile)`;
+  $("#runSel").disabled = !sel.size;
+}
+function toggleSel(s) { sel.has(s) ? sel.delete(s) : sel.add(s); render(); }
+
+async function loadAps() {
+  [APS, STATUS] = await Promise.all([api("/api/aps"), api("/api/status")]);
+  $("#attr").textContent = STATUS.attribute;
+  const plat = STATUS.mode === "mock" ? "Test data" : STATUS.platform === "new" ? "New Central" : "Classic Central";
+  const scope = STATUS.targets.length ? `${STATUS.target_kind}s: ${STATUS.targets.join(", ")}` : "all APs";
+  $("#band").textContent = `${plat} · ${scope} · ${STATUS.band ? STATUS.band + " GHz radio" : "all radios"} · alert after ${STATUS.consecutive_increases} rises in a row`;
+  $("#cyc").textContent = STATUS.running ? "polling…" : `every ${STATUS.interval_minutes / 60}h · last ${fmtT(STATUS.last_cycle)} · next ${fmtT(STATUS.next_cycle)}`;
+  $("#dry").classList.toggle("hidden", !STATUS.dry_run);
+  const sites = [...new Set(APS.map(a => a.site))].sort(), cur = $("#site").value;
+  $("#site").innerHTML = `<option value="">All sites</option>` + sites.map(s => `<option ${s === cur ? "selected" : ""}>${esc(s)}</option>`).join("");
+  render();
+}
+
+function modal(html) { $("#mcard").innerHTML = html; $("#modal").classList.add("open"); }
+$("#modal").onclick = e => { if (e.target.id === "modal") $("#modal").classList.remove("open"); };
+const closeBtn = `<button class="btn" onclick="document.getElementById('modal').classList.remove('open')">Close</button>`;
+
+function openAp(serial) {
+  const a = APS.find(x => x.serial === serial); if (!a) return;
+  const rows = Object.entries(a.history || {}).flatMap(([radio, pts]) => pts.slice().reverse().map((p, i, arr) => {
+    const prev = arr[i + 1]; const d = prev ? p.value - prev.value : null;
+    return `<tr><td>${fmtT(p.ts)}</td><td>${esc(radio)}</td><td>${num(p.value)}</td><td>${d == null ? "" : d > 0 ? "▲ +" + num(d) : d < 0 ? "▼ reset" : "="}</td></tr>`;
+  })).join("");
+  modal(`<h2>${esc(a.name)} <span class="tag">${a.state}</span></h2>
+    <div class="muted">${a.serial} · ${esc(a.site)} · ${esc(a.group_name)} · ${esc(a.model)} · ${esc(a.ip)} · last reboot ${fmtT(a.last_reboot_ts)}</div>
+    <div class="row"><button class="btn" onclick="toggleSel('${serial}');document.getElementById('modal').classList.remove('open')">${sel.has(serial) ? "Unselect" : "Select"} for command run</button>
+      <button class="btn danger" onclick="rebootAp('${serial}')">Reboot now</button>
+      <button class="btn" onclick="resetAp('${serial}')">Reset state</button>${closeBtn}</div>
+    <h3 style="font-size:14px">5 GHz ${esc(STATUS.attribute)} samples</h3>
+    <table><thead><tr><th>Time</th><th>Radio</th><th>Value</th><th>Change</th></tr></thead><tbody>${rows}</tbody></table>`);
+}
+async function rebootAp(s) {
+  if (!confirm("Reboot this AP now?")) return;
+  const r = await api(`/api/aps/${s}/reboot`, {method: "POST"});
+  alert(r.ok ? (r.sent ? "Reboot sent" : "Dry-run mode: reboot NOT sent (logged)") : "Failed: " + r.error); loadAps();
+}
+async function resetAp(s) { await api(`/api/aps/${s}/reset`, {method: "POST"}); $("#modal").classList.remove("open"); loadAps(); }
+
+$("#q").oninput = render; $("#site").onchange = render;
+$("#clearSel").onclick = () => { sel.clear(); render(); };
+$("#pollNow").onclick = async () => { await api("/api/poll-now", {method: "POST"}); $("#cyc").textContent = "polling…"; setTimeout(loadAps, 4000); };
+$("#runSel").onclick = async () => {
+  const id = $("#runSet").value, name = $("#runSet").selectedOptions[0]?.text;
+  if (!confirm(`Run "${name}" on ${sel.size} AP(s)?`)) return;
+  const r = await api(`/api/command-sets/${id}/run`, {method: "POST", body: JSON.stringify({serials: [...sel]})});
+  alert(r.ok ? `Queued on ${r.queued} AP(s). See the Outputs tab.` : r.error);
+};
+
+// ---------- repository ----------
+async function loadSets() {
+  SETS = await api("/api/command-sets");
+  $("#runSet").innerHTML = SETS.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
+  $("#sets").innerHTML = SETS.map(s => `<div class="set"><b>${esc(s.name)}</b><div class="muted">${esc(s.description)}</div>
+    <ul>${s.commands.map(c => `<li>${esc(c.command || "command_id " + c.command_id)}</li>`).join("")}</ul>
+    <button class="btn" onclick="editSet(${s.id})">Edit</button>
+    <button class="btn danger" onclick="delSet(${s.id})">Delete</button></div>`).join("");
+}
+function editSet(id) {
+  const s = SETS.find(x => x.id === id) || {name: "", description: "", commands: []};
+  modal(`<h2>${id ? "Edit" : "New"} command set</h2>
+    <div class="row"><input id="sn" placeholder="name" value="${esc(s.name)}" style="flex:1"></div>
+    <div class="row"><input id="sd" placeholder="description" value="${esc(s.description)}" style="flex:1"></div>
+    <div class="muted">One show command per line (as listed in Central's troubleshooting catalog), or <code>id:115</code> for a command ID.</div>
+    <textarea id="sc" rows="10" style="width:100%;font-family:ui-monospace,monospace">${esc(s.commands.map(c => c.command || "id:" + c.command_id).join("\n"))}</textarea>
+    <div class="row"><button class="btn primary" id="saveSet">Save</button>${closeBtn}</div>`);
+  $("#saveSet").onclick = async () => {
+    const commands = $("#sc").value.split("\n").map(l => l.trim()).filter(Boolean)
+      .map(l => l.startsWith("id:") ? {command_id: +l.slice(3)} : {command: l});
+    const body = JSON.stringify({name: $("#sn").value.trim(), description: $("#sd").value, commands});
+    const r = await api(id ? `/api/command-sets/${id}` : "/api/command-sets", {method: id ? "PUT" : "POST", body});
+    if (r.error) return alert(r.error);
+    $("#modal").classList.remove("open"); loadSets();
+  };
+}
+async function delSet(id) { if (confirm("Delete this command set?")) { await api(`/api/command-sets/${id}`, {method: "DELETE"}); loadSets(); } }
+$("#newSet").onclick = () => editSet(0);
+$("#showCat").onclick = async () => {
+  const c = await api("/api/catalog");
+  modal(`<h2>Central troubleshooting commands (APs)</h2>${c.error ? `<p>${esc(c.error)}</p>` :
+    `<table><thead><tr><th>ID</th><th>Command</th><th>Arguments</th></tr></thead><tbody>${c.map(x =>
+      `<tr><td>${x.command_id}</td><td>${esc(x.command)}</td><td class="muted">${esc((x.arguments || []).map(a => a.name || a).join(", "))}</td></tr>`).join("")}</tbody></table>`}
+    <div class="row">${closeBtn}</div>`);
+};
+
+// ---------- runs / events ----------
+async function loadRuns() {
+  $("#folderInfo").textContent = STATUS.outputs_folder ? `Every output is also saved as a .txt file in ${STATUS.outputs_folder}/<date>/` : "";
+  const rs = await api("/api/runs");
+  $("#runs").innerHTML = rs.map(r => `<tr class="click" onclick="openRun(${r.id})"><td>${r.id}</td><td>${fmtT(r.ts)}</td>
+    <td>${esc(r.ap_name)}</td><td>${esc(r.set_name)}</td><td>${esc(r.trigger)}</td>
+    <td><span class="tag ${r.status}">${r.status}</span></td><td>${num(r.size)} B</td></tr>`).join("") ||
+    "<tr><td colspan=7 class=muted>No command runs yet.</td></tr>";
+}
+async function openRun(id) {
+  const r = await api(`/api/runs/${id}`);
+  modal(`<h2>${esc(r.ap_name)} · ${esc(r.set_name)} <span class="tag ${r.status}">${r.status}</span></h2>
+    <div class="muted">${r.serial} · ${esc(r.trigger)} · ${fmtT(r.ts)}</div>
+    <pre>${esc(r.output || "(running…)")}</pre>
+    <div class="row"><a class="btn" href="/api/runs/${id}/download">Download .txt</a>${closeBtn}</div>`);
+}
+$("#testMail").onclick = async () => {
+  $("#mailInfo").textContent = "sending…";
+  const r = await api("/api/test-email", {method: "POST"});
+  $("#mailInfo").textContent = r.ok ? "test e-mail sent" : (r.error || "failed"); loadEvents();
+};
+async function loadEvents() {
+  $("#mailInfo").textContent ||= STATUS.email ? "reboot e-mails: on" : "reboot e-mails: off (set email.enabled in config.yaml)";
+  const ev = await api("/api/events");
+  $("#events").innerHTML = ev.map(e => `<tr><td style="white-space:nowrap">${fmtT(e.ts)}</td>
+    <td><span class="tag ${e.kind}">${e.kind}</span></td><td>${esc(e.message)}</td></tr>`).join("");
+}
+
+// ---------- settings ----------
+const SCHEMA = [
+  ["Connection", "Pick the Central platform your APs are managed in.", [
+    ["mode", "Mode", "select", ["central", "mock"], "mock = fake APs for testing"],
+    ["platform", "Central platform", "select", ["classic", "new"], "classic = Classic Central · new = New Central (GreenLake)"],
+  ]],
+  ["Classic Central API", "From Classic Central: Organization > Platform Integration > REST API (create an API client + token).", [
+    ["central.base_url", "API gateway URL", "text", null, "e.g. https://apigw-uswest4.central.arubanetworks.com"],
+    ["central.client_id", "Client ID", "text"],
+    ["central.client_secret", "Client secret", "secret"],
+    ["central.access_token", "Access token", "secret", null, "only needed once – renewed automatically"],
+    ["central.refresh_token", "Refresh token", "secret", null, "only needed once – renewed automatically"],
+  ], "classic"],
+  ["New Central API", "From HPE GreenLake: Manage Workspace > Personal API clients > Create personal API client (select your Central instance).", [
+    ["new_central.base_url", "API base URL", "text", null, "e.g. https://us5.api.central.arubanetworks.com"],
+    ["new_central.client_id", "Client ID", "text"],
+    ["new_central.client_secret", "Client secret", "secret", null, "tokens are requested automatically – nothing to renew"],
+    ["new_central.token_url", "Token URL", "text", null, "leave as is unless HPE tells you otherwise"],
+  ], "new"],
+  ["Detection", "How rxf0ovfl is read and when an AP counts as problematic.", [
+    ["collector.interval_minutes", "Check every (minutes)", "number", null, "120 = every 2 hours"],
+    ["collector.consecutive_increases", "Rises in a row before reboot", "number", null, "3 = 50→100→150→200"],
+    ["collector.attribute.band", "Radio band (GHz)", "select", ["5", "2.4", "6"]],
+    ["collector.min_delta", "Smallest rise that counts", "number"],
+    ["collector.attribute.command_template", "Show command", "text", null, "{radio} = radio number · rxf0ovfl is in show ap debug radio-info {radio}", "wide"],
+    ["collector.attribute.regex", "Pattern to read the value", "text", null, "advanced – first (\\d+) group is the value", "wide"],
+  ]],
+  ["Reboot", "What happens when an AP keeps rising.", [
+    ["remediation.dry_run", "Dry run – capture only, do NOT reboot", "check"],
+    ["remediation.enabled", "Automatic remediation on", "check"],
+    ["remediation.capture_set", "Capture before reboot", "set"],
+    ["remediation.post_reboot_set", "Check after reboot", "set"],
+    ["remediation.post_reboot_delay_minutes", "Post-reboot check after (minutes)", "number"],
+    ["remediation.cooldown_hours", "Don't reboot same AP again within (hours)", "number"],
+    ["remediation.max_reboots_per_cycle", "Max reboots per check", "number"],
+    ["remediation.exclude_serials", "Never reboot these serials", "text", null, "comma separated", "wide"],
+  ]],
+  ["E-mail", "Sent when an AP is rebooted, with the capture attached.", [
+    ["email.enabled", "Send reboot e-mails", "check"],
+    ["email.send_post_check", "Also e-mail the post-reboot check", "check"],
+    ["email.smtp_host", "SMTP server", "text", null, "e.g. smtp.office365.com"],
+    ["email.smtp_port", "Port", "number"],
+    ["email.security", "Security", "select", ["starttls", "ssl", "none"]],
+    ["email.username", "Username", "text"],
+    ["email.password", "Password", "secret"],
+    ["email.from", "From", "text"],
+    ["email.to", "To", "text", null, "comma separated", "wide"],
+  ]],
+  ["Saved outputs", "", [["outputs.folder", "Folder for output files", "text", null, "every command output is saved here", "wide"]]],
+];
+let SETTINGS = {};
+async function loadSettings() {
+  const r = await api("/api/settings"); SETTINGS = r.settings;
+  $("#setupBanner").classList.toggle("hidden", SETTINGS.mode !== "mock");
+  $("#sform").innerHTML = targetsBlock() + SCHEMA.map(([title, sub, fields, only]) => `<div class="fs" ${only ? `data-only="${only}"` : ""}><h3>${title}</h3><div class="sub">${sub}</div><div class="fgrid">${
+    fields.map(([k, label, type, opts, help, cls]) => {
+      const v = SETTINGS[k];
+      let inp;
+      if (type === "check") return `<div class="f chk ${cls || ""}"><input type="checkbox" id="f_${k}" data-k="${k}" ${v ? "checked" : ""}><label for="f_${k}">${label}</label></div>`;
+      if (type === "select" || type === "set") {
+        const o = type === "set" ? ["", ...r.sets] : opts;
+        inp = `<select data-k="${k}">${o.map(x => `<option ${String(x) === String(v ?? "") ? "selected" : ""} value="${esc(x)}">${esc(x || "(none)")}</option>`).join("")}</select>`;
+      } else if (type === "secret") {
+        inp = `<input type="password" data-k="${k}" placeholder="${v.hint ? "saved (" + esc(v.hint) + ") – leave blank to keep" : "not set"}">`;
+      } else {
+        inp = `<input type="${type === "number" ? "number" : "text"}" step="any" data-k="${k}" value="${esc(v ?? "")}">`;
+      }
+      return `<div class="f ${cls || ""}"><label>${label}</label>${inp}${help ? `<div class="help">${esc(help)}</div>` : ""}</div>`;
+    }).join("")}</div></div>`).join("") + (r.config_path ? `<p class="muted">Saved to ${esc(r.config_path)} (previous version kept as .bak). Secrets are never shown again after saving.</p>` : "");
+  togglePlatform(); loadTargets();
+  document.querySelector("[data-k=platform]").onchange = togglePlatform;
+  document.querySelector("[data-k=mode]").onchange = togglePlatform;
+}
+function togglePlatform() {
+  const p = document.querySelector("[data-k=platform]").value;
+  document.querySelectorAll("[data-only]").forEach(e => e.style.display = e.dataset.only === p ? "" : "none");
+}
+// ---- target groups / sites ----
+let TSEL = [];
+function targetsBlock() {
+  return `<div class="fs" id="tblock"><h3>Target APs</h3>
+    <div class="sub" id="tsub"></div>
+    <div id="tsel" class="row"></div>
+    <div class="row"><button type="button" class="btn" id="tload">Load list from Central</button>
+      <input id="tfilter" placeholder="search…" class="hidden" style="min-width:200px">
+      <button type="button" class="btn" id="tall">Watch ALL APs</button>
+      <button type="button" class="btn primary hidden" id="tsave">Save selection</button><span id="tmsg" class="muted"></span></div>
+    <div id="tlist" class="tlist"></div></div>`;
+}
+async function loadTargets() {
+  const t = await api("/api/targets"); TSEL = t.selected;
+  const kind = t.kind === "group" ? "group" : "site";
+  $("#tsub").textContent = t.platform === "classic" ? "Classic Central: pick the configuration group(s) whose APs you want to watch."
+    : t.platform === "new" ? "New Central: pick the site(s) whose APs you want to watch."
+    : "Test data: pick site(s) to see how targeting works.";
+  $("#tsel").innerHTML = TSEL.length ? `<span class="muted">Watching ${kind}s:</span> ` + TSEL.map(x => `<span class="tag REBOOT">${esc(x.name)}</span>`).join(" ")
+    : `<span class="muted">Watching <b>all APs</b> (no ${kind} selected)</span>`;
+  $("#tload").textContent = `Choose ${kind}s…`;
+  $("#tload").onclick = async () => {
+    $("#tmsg").textContent = "loading from Central…";
+    const r = await api("/api/targets/available");
+    if (r.error) { $("#tmsg").textContent = r.error; return; }
+    $("#tmsg").textContent = `${r.items.length} ${kind}s`;
+    const chosen = new Set(TSEL.map(x => x.id));
+    $("#tlist").innerHTML = r.items.map(x => `<label class="titem"><input type="checkbox" value="${esc(x.id)}" data-name="${esc(x.name)}" ${chosen.has(x.id) ? "checked" : ""}> ${esc(x.name)}</label>`).join("");
+    $("#tsave").classList.remove("hidden"); $("#tfilter").classList.remove("hidden");
+    $("#tfilter").oninput = () => { const q = $("#tfilter").value.toLowerCase();
+      document.querySelectorAll(".titem").forEach(l => l.style.display = l.textContent.toLowerCase().includes(q) ? "" : "none"); };
+  };
+  $("#tsave").onclick = async () => {
+    const selected = [...document.querySelectorAll(".titem input:checked")].map(i => ({id: i.value, name: i.dataset.name}));
+    await api("/api/targets", {method: "POST", body: JSON.stringify({selected})});
+    $("#tlist").innerHTML = ""; $("#tsave").classList.add("hidden"); $("#tfilter").classList.add("hidden");
+    $("#tmsg").textContent = "saved – refreshing APs…"; loadTargets(); setTimeout(loadAps, 3000);
+  };
+  $("#tall").onclick = async () => {
+    if (!confirm(`Watch every AP instead of selected ${kind}s?`)) return;
+    await api("/api/targets", {method: "POST", body: JSON.stringify({selected: []})});
+    $("#tlist").innerHTML = ""; $("#tmsg").textContent = "saved"; loadTargets(); setTimeout(loadAps, 3000);
+  };
+}
+async function saveSettings(test) {
+  const body = {};
+  document.querySelectorAll("#sform [data-k]").forEach(e => body[e.dataset.k] = e.type === "checkbox" ? e.checked : e.value);
+  $("#saveMsg").textContent = "saving…"; $("#checks").innerHTML = "";
+  const r = await api("/api/settings", {method: "POST", body: JSON.stringify(body)});
+  if (!r.ok) { $("#saveMsg").textContent = "Not saved: " + (r.errors || []).join("; "); return; }
+  $("#saveMsg").textContent = r.changed.length ? `Saved (${r.changed.length} change${r.changed.length > 1 ? "s" : ""}) – applied without restart` : "No changes";
+  await loadSettings(); loadAps();
+  if (test) {
+    $("#checks").innerHTML = "<p class='muted'>Testing connection…</p>";
+    const t = await api("/api/settings/test", {method: "POST"});
+    $("#checks").innerHTML = t.checks.map(c => `<div class="chk-row"><span>${c.ok ? "✅" : "❌"}</span><b>${esc(c.name)}</b><span class="muted">${esc(c.detail)}</span></div>`).join("");
+  }
+}
+$("#saveTest").onclick = () => saveSettings(true);
+$("#saveOnly").onclick = () => saveSettings(false);
+
+loadSets(); loadAps();
+setInterval(() => { loadAps(); if (!$("#tab-runs").classList.contains("hidden")) loadRuns();
+  if (!$("#tab-events").classList.contains("hidden")) loadEvents(); }, 30000);
+</script>
+</body>
+</html>
